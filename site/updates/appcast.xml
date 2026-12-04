@@ -1,0 +1,14 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Signalbox</title>
+        <item>
+            <title>1.0.1</title>
+            <pubDate>Mon, 23 Nov 2026 18:58:11 +0000</pubDate>
+            <sparkle:version>9</sparkle:version>
+            <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/zackbraksa/signalbox/releases/download/v1.0.1/Signalbox-1.0.1-macOS.dmg" length="5005637" type="application/octet-stream" sparkle:edSignature="LpX/tgnJdQ3ZQSIh/+O+0TD5hfkt7OpyHBp9zYK7nkWO87A4jOd8saeBKnLFj1MqaArmt2BtzRntJM9JkQjvBA=="/>
+        </item>
+    </channel>
+</rss>

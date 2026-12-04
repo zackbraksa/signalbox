@@ -68,13 +68,21 @@ struct ResourceRow: View {
 
 struct HistoryView: View {
     let history: [SystemSnapshot]
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var lineColor: Color {
+        colorScheme == .dark
+            ? Color(.sRGB, red: 96.0 / 255, green: 220.0 / 255, blue: 232.0 / 255)
+            : Color(.sRGB, red: 0, green: 106.0 / 255, blue: 119.0 / 255)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack { Text("CPU history").font(.subheadline.weight(.medium)); Spacer(); Text("Last 2 minutes").font(.caption).foregroundStyle(.secondary) }
             Chart(history, id: \.timestamp) { s in
                 if let usage = s.cpu.usage {
                     LineMark(x: .value("Time", s.timestamp), y: .value("CPU", usage * 100))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(lineColor)
                 }
             }
             .chartYScale(domain: 0...100)
