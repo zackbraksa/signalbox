@@ -3,6 +3,14 @@
     <channel>
         <title>Signalbox</title>
         <item>
+            <title>1.0.2</title>
+            <pubDate>Tue, 08 Dec 2026 04:44:34 +0000</pubDate>
+            <sparkle:version>10</sparkle:version>
+            <sparkle:shortVersionString>1.0.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/zackbraksa/signalbox/releases/download/v1.0.2/Signalbox-1.0.2-macOS.dmg" length="5034699" type="application/octet-stream" sparkle:edSignature="exWO3jfw0qElgM7zC4KJgBl5WbaswjgJ2nQc7BMaHfuaafIW6BKzE+haPK4vqJxG8bUI2U6qCMoJBxf0zep/Bg=="/>
+        </item>
+        <item>
             <title>1.0.1</title>
             <pubDate>Mon, 23 Nov 2026 18:58:11 +0000</pubDate>
             <sparkle:version>9</sparkle:version>

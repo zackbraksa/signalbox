@@ -4,7 +4,7 @@
 <h1 align="center">Signalbox</h1>
 <p align="center"><strong>A quiet system monitor for your Mac.</strong></p>
 <p align="center">
-  <a href="https://github.com/zackbraksa/signalbox/releases/download/v1.0.1/Signalbox-1.0.1-macOS.dmg">Download Signalbox</a>
+  <a href="https://github.com/zackbraksa/signalbox/releases/download/v1.0.2/Signalbox-1.0.2-macOS.dmg">Download Signalbox</a>
 </p>
 <p align="center">macOS 14 or later · Apple silicon and Intel</p>
 
