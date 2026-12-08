@@ -18,7 +18,7 @@ The details view shows a two-minute CPU history and the five apps or services us
 
 ## Install
 
-Open the disk image and drag Signalbox to Applications. View release notes on [Releases](https://github.com/zackbraksa/signalbox/releases).
+Open the disk image and drag Signalbox to Applications. To keep monitoring after a restart, turn on **Open at login** in the monitor. View release notes on [Releases](https://github.com/zackbraksa/signalbox/releases).
 
 Choose **Check for Updates…** in the monitor to check for new releases. Reopen Signalbox from Applications when its menu bar indicator is hidden.
 

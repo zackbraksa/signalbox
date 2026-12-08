@@ -95,3 +95,10 @@ import Testing
         #expect(MemoryPressureReader.level(for: value) == .unknown)
     }
 }
+
+@Test func diskAvailabilityPrefersReclaimableSpaceAndFallsBackToFreeSpace() {
+    #expect(SignalboxSampler.availableBytes(importantUsage: 30, free: 10) == 30)
+    #expect(SignalboxSampler.availableBytes(importantUsage: 0, free: 10) == 10)
+    #expect(SignalboxSampler.availableBytes(importantUsage: nil, free: 0) == 0)
+    #expect(SignalboxSampler.availableBytes(importantUsage: nil, free: nil) == nil)
+}

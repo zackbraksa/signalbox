@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     private let store = MonitorStore()
     private let updater = AppUpdater()
     private var detailsWindow: NSWindow?
+    private var indicatorSlots: [Int] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -40,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         }
     }
     func popoverDidClose(_ notification: Notification) {
+        updateIndicator()
         if detailsWindow?.isVisible != true { store.closed() }
     }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -60,6 +62,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
     func windowWillClose(_ notification: Notification) {
         if !popover.isShown { store.closed() }
     }
+    /// Resources to draw in the menu bar. The open popover is anchored to the item,
+    /// so recovered resources stay (in their current color) until it closes.
+    static func indicatorSlots(for levels: [ResourceLevel], previous: [Int], popoverShown: Bool) -> [Int] {
+        let warnings = levels.indices.filter { levels[$0] == .amber || levels[$0] == .red }
+        return warnings.isEmpty && popoverShown ? previous : warnings
+    }
     private func updateIndicator() {
         let s = store.snapshot
         let levels: [ResourceLevel] = [s?.cpu.level ?? .unknown, s?.memory.pressure ?? .unknown, s?.disk.level ?? .unknown, s?.thermal.level ?? .unknown]
@@ -69,12 +77,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         }.joined(separator: ", ")
         item.button?.setAccessibilityLabel("Signalbox. \(names). Open system monitor")
         item.button?.toolTip = names
-        let visible = levels.enumerated().filter { $0.element == .amber || $0.element == .red }
+        indicatorSlots = Self.indicatorSlots(for: levels, previous: indicatorSlots, popoverShown: popover.isShown)
+        let visible = indicatorSlots.map { (offset: $0, element: levels[$0]) }
         item.isVisible = !visible.isEmpty
         guard !visible.isEmpty else {
             item.length = 0
             item.button?.image = nil
-            if popover.isShown { popover.performClose(nil) }
             return
         }
         let width = CGFloat(visible.count * 17 - 4)

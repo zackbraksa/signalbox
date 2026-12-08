@@ -25,6 +25,7 @@ struct MonitorView: View {
             Divider()
             ConsumersView(consumers: store.consumers, labels: store.processLabels, labelStatus: store.labelStatus)
             Divider()
+            LoginItemView()
             if updater.isAvailable {
                 Button("Check for Updates…", action: updater.checkForUpdates)
                     .disabled(!updater.canCheckForUpdates)
@@ -128,7 +129,7 @@ struct ConsumersView: View {
                 Text("Reading processes…").font(.caption).foregroundStyle(.secondary)
             }
             Text(labelStatus).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Text("Combined CPU is a process lifetime average and can exceed 100%. Memory sums resident sizes; shared pages may count more than once. Updates every 10 sec while open.")
+            Text("CPU is a recent average of up to a minute. App totals can exceed 100%. Memory sums resident sizes; shared pages may count more than once. Updates every 10 sec while open.")
                 .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }

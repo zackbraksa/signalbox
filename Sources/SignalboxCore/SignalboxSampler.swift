@@ -6,6 +6,7 @@ public final class SignalboxSampler: @unchecked Sendable {
     private var cpu = CPUTracker()
     private var disk = DiskTracker()
     private let diskURL: URL
+    private var capacity: (available: UInt64?, total: UInt64?, time: TimeInterval)?
     private let host = mach_host_self()
 
     public init() {
@@ -13,16 +14,16 @@ public final class SignalboxSampler: @unchecked Sendable {
         diskURL = FileManager.default.fileExists(atPath: data.path) ? data : URL(fileURLWithPath: "/", isDirectory: true)
     }
 
-    public func reset() { cpu.reset() }
+    public func reset() {
+        cpu.reset()
+        capacity = nil
+    }
 
     deinit { mach_port_deallocate(mach_task_self_, host) }
 
     public func sample() -> SystemSnapshot {
         let memory = memoryUsage()
-        let freshDiskURL = URL(fileURLWithPath: diskURL.path, isDirectory: true)
-        let values = try? freshDiskURL.resourceValues(forKeys: [.volumeAvailableCapacityKey, .volumeTotalCapacityKey])
-        let available = values?.volumeAvailableCapacity.flatMap { $0 >= 0 ? UInt64($0) : nil }
-        let total = values?.volumeTotalCapacity.flatMap { $0 > 0 ? UInt64($0) : nil }
+        let (available, total) = diskCapacity()
         let diskLevel = disk.sample(available: available, total: total)
         let thermal: ThermalReading
         switch ProcessInfo.processInfo.thermalState {
@@ -33,6 +34,25 @@ public final class SignalboxSampler: @unchecked Sendable {
         @unknown default: thermal = ThermalReading(state: .unknown, level: .unknown)
         }
         return SystemSnapshot(timestamp: Date(), cpu: cpu.sample(cpuTicks(), time: ProcessInfo.processInfo.systemUptime), memory: MemoryReading(usedBytes: memory?.used, totalBytes: ProcessInfo.processInfo.physicalMemory, pressure: MemoryPressureReader.current(), compressedBytes: memory?.compressed, swapUsedBytes: swapUsage()), disk: DiskReading(availableBytes: available, totalBytes: total, level: diskLevel), thermal: thermal)
+    }
+
+    /// Counts space macOS can reclaim as available, as Finder does. That query is
+    /// much slower than a raw free-space read, so the result is reused for 30 seconds.
+    private func diskCapacity() -> (available: UInt64?, total: UInt64?) {
+        let now = ProcessInfo.processInfo.systemUptime
+        if let capacity, now - capacity.time < 30 { return (capacity.available, capacity.total) }
+        let freshDiskURL = URL(fileURLWithPath: diskURL.path, isDirectory: true)
+        let values = try? freshDiskURL.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey, .volumeTotalCapacityKey])
+        let available = Self.availableBytes(importantUsage: values?.volumeAvailableCapacityForImportantUsage, free: values?.volumeAvailableCapacity)
+        let total = values?.volumeTotalCapacity.flatMap { $0 > 0 ? UInt64($0) : nil }
+        capacity = (available, total, now)
+        return (available, total)
+    }
+
+    /// Some volumes report zero for important usage when they do not support it.
+    static func availableBytes(importantUsage: Int64?, free: Int?) -> UInt64? {
+        if let importantUsage, importantUsage > 0 { return UInt64(importantUsage) }
+        return free.flatMap { $0 >= 0 ? UInt64($0) : nil }
     }
 
     private func cpuTicks() -> CPUTicks? {

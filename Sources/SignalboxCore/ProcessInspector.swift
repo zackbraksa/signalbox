@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 public enum ProcessInspector {
-    /// Run only while the dropdown is open. ps uses its lifetime-average CPU percentage.
+    /// Run only while the dropdown is open. ps reports CPU as a decaying average over up to a minute.
     public static func topConsumers(limit: Int = 5) -> ProcessConsumers {
         guard let entries = readRows() else { return ProcessConsumers(cpu: [], memory: [], unavailable: true) }
         let count = max(0, min(limit, 20))
